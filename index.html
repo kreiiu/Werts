@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✈️ IATA Codes Quiz – Enhanced Version</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .quiz-box {
+      background: rgba(0,0,0,0.85);
+      padding: 25px;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    h1 { 
+      text-align: center; 
+      margin-bottom: 8px; 
+      color: #1abc9c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+    
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .stat-value {
+      font-weight: bold;
+      font-size: 18px;
+      color: #1abc9c;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    
+    .progress-container {
+      margin: 15px 0;
+    }
+    
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #34495e;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: #1abc9c;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+    
+    .section { 
+      text-align: center; 
+      font-size: 16px; 
+      background: rgba(52, 152, 219, 0.2);
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid #3498db;
+    }
+    
+    .question { 
+      font-size: 20px; 
+      margin-bottom: 20px; 
+      text-align:center;
+      line-height: 1.5;
+      padding: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+    }
+    
+    .timer {
+      text-align: center;
+      font-size: 18px;
+      margin: 10px 0;
+      color: #f39c12;
+      font-weight: bold;
+    }
+    
+    .choices-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    @media (max-width: 480px) {
+      .choices-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    button {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #3498db;
+      color: white;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    
+    button:hover { 
+      background: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    button:active { 
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background: #7f8c8d;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    button.correct {
+      background: #27ae60 !important;
+    }
+    
+    button.wrong {
+      background: #c0392b !important;
+    }
+    
+    .feedback { 
+      margin-top: 15px; 
+      min-height: 28px; 
+      text-align:center;
+      font-size: 18px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    
+    .feedback.correct {
+      background: rgba(39, 174, 96, 0.2);
+      color: #2ecc71;
+    }
+    
+    .feedback.wrong {
+      background: rgba(192, 57, 43, 0.2);
+      color: #e74c3c;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .control-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+    }
+    
+    #skipBtn {
+      background: #e67e22;
+    }
+    
+    #skipBtn:hover {
+      background: #d35400;
+    }
+    
+    #resetBtn {
+      background: #95a5a6;
+    }
+    
+    #resetBtn:hover {
+      background: #7f8c8d;
+    }
+    
+    #progressBtn {
+      background: #9b59b6;
+    }
+    
+    #progressBtn:hover {
+      background: #8e44ad;
+    }
+    
+    #log {
+      display: none;
+      margin-top: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .log-item { 
+      margin-bottom: 12px; 
+      border-bottom: 1px solid rgba(255,255,255,0.1); 
+      padding-bottom: 10px; 
+    }
+    
+    .log-item:last-child {
+      border-bottom: none;
+    }
+    
+    .log-question {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .log-answer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    
+    .log-correct {
+      color: #2ecc71;
+    }
+    
+    .log-wrong {
+      color: #e74c3c;
+    }
+    
+    .log-skipped {
+      color: #f39c12;
+    }
+    
+    .stats-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    
+    .stats-content {
+      background: rgba(0,0,0,0.9);
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      border: 2px solid #1abc9c;
+    }
+    
+    .stats-title {
+      text-align: center;
+      color: #1abc9c;
+      margin-bottom: 25px;
+      font-size: 24px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-box {
+      background: rgba(255,255,255,0.05);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    
+    .stat-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      opacity: 0.8;
+    }
+    
+    .stat-box .value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1abc9c;
+    }
+    
+    .category-stats {
+      margin-top: 20px;
+    }
+    
+    .category-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .close-btn {
+      display: block;
+      margin: 20px auto 0;
+      background: #e74c3c;
+      width: 50%;
+    }
+    
+    .settings-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #1abc9c;
+    }
+    
+    .key-hint {
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-box">
+  <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+  
+  <h1>✈️ IATA Airport & Airline Codes Quiz</h1>
+  <div class="subtitle">Test your knowledge of airport and airline codes from the Philippines and around the world</div>
+  
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value" id="scoreValue">0</div>
+      <div class="stat-label">SCORE</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="roundValue">0</div>
+      <div class="stat-label">ROUND</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="highScoreValue">0</div>
+      <div class="stat-label">HIGH SCORE</div>
+    </div>
+  </div>
+  
+  <div class="progress-container">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="progressText">0/0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+  
+  <div id="section" class="section"></div>
+  <div id="question" class="question"></div>
+  
+  <div id="timer" class="timer">Time: <span id="timeLeft">30</span>s</div>
+  
+  <div id="choices" class="choices-container"></div>
+  
+  <div class="key-hint">Press 1-4 on your keyboard to select an answer</div>
+  
+  <div id="feedback" class="feedback"></div>
+  
+  <div class="controls">
+    <button class="control-btn" id="skipBtn">⏭ Skip Question</button>
+    <button class="control-btn" id="progressBtn">📋 View Progress</button>
+    <button class="control-btn" id="resetBtn">🔄 Reset Quiz</button>
+  </div>
+  
+  <div id="log">
+    <div class="log-header">
+      <h3>Answer History</h3>
+      <button onclick="document.getElementById('log').style.display='none'">✖ Close</button>
+    </div>
+    <div id="logContent"></div>
+  </div>
+</div>
+
+<div class="stats-modal" id="statsModal">
+  <div class="stats-content">
+    <h2 class="stats-title">📊 Quiz Statistics</h2>
+    
+    <div class="stats-grid">
+      <div class="stat-box">
+        <h3>Current Score</h3>
+        <div class="value" id="statsScore">0</div>
+      </div>
+      <div class="stat-box">
+        <h3>Questions Answered</h3>
+        <div class="value" id="statsAnswered">0</div>
+      </div>
+      <div class="stat-box">
+        <h3>Accuracy</h3>
+        <div class="value" id="statsAccuracy">0%</div>
+      </div>
+      <div class="stat-box">
+        <h3>High Score</h3>
+        <div class="value" id="statsHighScore">0</div>
+      </div>
+    </div>
+    
+    <div class="category-stats" id="categoryStats"></div>
+    
+    <button class="close-btn" id="closeStats">Close Statistics</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const iataData = [
+  { label: "Ninoy Aquino International Airport", code: "MNL", section: "PH – Luzon" },
+  { label: "Clark International Airport", code: "CRK", section: "PH – Luzon" },
+  { label: "Mactan–Cebu International Airport", code: "CEB", section: "PH – Visayas" },
+  { label: "Iloilo International Airport", code: "ILO", section: "PH – Visayas" },
+  { label: "Francisco Bangoy International Airport", code: "DVO", section: "PH – Mindanao" },
+  { label: "Dubai International Airport", code: "DXB", section: "International" },
+  { label: "Singapore Changi Airport", code: "SIN", section: "International" },
+  { label: "Philippine Airlines", code: "PR", section: "Airlines" },
+  { label: "Cebu Pacific", code: "5J", section: "Airlines" },
+  { label: "AirAsia Philippines", code: "Z2", section: "Airlines" },
+  { label: "Tokyo Narita International Airport", code: "NRT", section: "International" },
+  { label: "Incheon International Airport", code: "ICN", section: "International" },
+  { label: "Hong Kong International Airport", code: "HKG", section: "International" }
+];
+
+/* ================= QUIZ STATE ================= */
+let shuffled = [];
+let index = 0;
+let score = 0;
+let round = 0;
+let answerLog = [];
+let currentQuestion = null;
+let timerInterval = null;
+let timeLeft = 30;
+let highScore = 0;
+let totalQuestions = 0;
+let correctAnswers = 0;
+
+/* ================= INITIALIZATION ================= */
+function initQuiz() {
+  loadFromStorage();
+  resetPool();
+  loadQuestion();
+  updateStatsDisplay();
+}
+
+function loadFromStorage() {
+  const savedScore = localStorage.getItem('iataQuizScore');
+  const savedRound = localStorage.getItem('iataQuizRound');
+  const savedHighScore = localStorage.getItem('iataQuizHighScore');
+  const savedLog = localStorage.getItem('iataQuizLog');
+  
+  if (savedScore !== null) {
+    score = parseInt(savedScore);
+    round = parseInt(savedRound) || 0;
+    highScore = parseInt(savedHighScore) || 0;
+    if (savedLog) {
+      answerLog = JSON.parse(savedLog);
+      correctAnswers = answerLog.filter(item => item.isCorrect).length;
+      totalQuestions = answerLog.length;
+    }
+  }
+}
+
+function saveToStorage() {
+  localStorage.setItem('iataQuizScore', score);
+  localStorage.setItem('iataQuizRound', round);
+  localStorage.setItem('iataQuizHighScore', highScore);
+  localStorage.setItem('iataQuizLog', JSON.stringify(answerLog));
+}
+
+/* ================= QUIZ ENGINE ================= */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function resetPool() {
+  shuffled = shuffle([...iataData]);
+  index = 0;
+}
+
+function nextItem() {
+  if (index >= shuffled.length) resetPool();
+  return shuffled[index++];
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  document.getElementById('timeLeft').textContent = timeLeft;
+  
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timeLeft').textContent = timeLeft;
+    
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function handleTimeout() {
+  if (!currentQuestion) return;
+  
+  const fb = document.getElementById('feedback');
+  fb.textContent = `⏰ Time's up! Correct answer: ${currentQuestion.correct}`;
+  fb.className = 'feedback wrong';
+  
+  answerLog.push({
+    round,
+    section: currentQuestion.item.section,
+    question: document.getElementById('question').innerHTML,
+    selected: 'TIME OUT',
+    correct: currentQuestion.correct,
+    isCorrect: false
+  });
+  
+  totalQuestions++;
+  saveToStorage();
+  
+  setTimeout(loadQuestion, 1500);
+}
+
+function loadQuestion() {
+  clearInterval(timerInterval);
+  
+  const item = nextItem();
+  round++;
+  currentQuestion = null;
+  
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('section').textContent = `Section: ${item.section}`;
+  
+  const askForCode = Math.random() < 0.5;
+  const correct = askForCode ? item.code : item.label;
+  
+  document.getElementById('question').innerHTML = askForCode
+    ? `What is the IATA code for <strong>${item.label}</strong>?`
+    : `<strong>${item.code}</strong> belongs to which airport or airline?`;
+  
+  const distractors = shuffle(iataData.filter(d => (askForCode ? d.code : d.label) !== correct)).slice(0, 3);
+  const options = shuffle([correct, ...distractors.map(d => askForCode ? d.code : d.label)]);
+  
+  const choices = document.getElementById('choices');
+  choices.innerHTML = '';
+  
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = `${i + 1}. ${opt}`;
+    btn.onclick = () => answer(opt, correct, item);
+    btn.id = `choice${i}`;
+    choices.appendChild(btn);
+  });
+  
+  // Store current question info for timeout handling
+  currentQuestion = {
+    item: item,
+    correct: correct,
+    askForCode: askForCode
+  };
+  
+  updateProgressBar();
+  startTimer();
+}
+
+function answer(selected, correct, item) {
+  clearInterval(timerInterval);
+  
+  const buttons = document.querySelectorAll('#choices button');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent.includes(correct)) btn.classList.add('correct');
+    if (btn.textContent.includes(selected) && selected !== correct) btn.classList.add('wrong');
+  });
+  
+  const fb = document.getElementById('feedback');
+  const isCorrect = selected === correct;
+  
+  answerLog.push({
+    round,
+    section: item.section,
+    question: document.getElementById('question').innerHTML,
+    selected,
+    correct,
+    isCorrect
+  });
+  
+  totalQuestions++;
+  
+  if (isCorrect) {
+    score++;
+    correctAnswers++;
+    fb.textContent = '✅ Correct! Well done.';
+    fb.className = 'feedback correct';
+    
+    // Update high score if needed
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('iataQuizHighScore', highScore);
+    }
+    
+    setTimeout(loadQuestion, 1000);
+  } else {
+    fb.innerHTML = `❌ Incorrect. The correct answer is: <strong>${correct}</strong>`;
+    fb.className = 'feedback wrong';
+    setTimeout(loadQuestion, 2000);
+  }
+  
+  saveToStorage();
+  updateStatsDisplay();
+}
+
+/* ================= UI UPDATES ================= */
+function updateStatsDisplay() {
+  document.getElementById('scoreValue').textContent = score;
+  document.getElementById('roundValue').textContent = round;
+  document.getElementById('highScoreValue').textContent = highScore;
+}
+
+function updateProgressBar() {
+  const progress = ((index - 1) % iataData.length) / iataData.length * 100;
+  document.getElementById('progressFill').style.width = `${progress}%`;
+  document.getElementById('progressText').textContent = `${(index - 1) % iataData.length + 1}/${iataData.length}`;
+}
+
+function showProgressLog() {
+  const log = document.getElementById('log');
+  const logContent = document.getElementById('logContent');
+  
+  log.style.display = log.style.display === 'none' || log.style.display === '' ? 'block' : 'none';
+  
+  if (log.style.display === 'block') {
+    logContent.innerHTML = answerLog.map(e => `
+      <div class="log-item">
+        <div class="log-question">${e.question.replace(/<strong>/g, '').replace(/<\/strong>/g, '')}</div>
+        <div class="log-answer">
+          <span>Your answer: <span class="${e.isCorrect ? 'log-correct' : e.selected === 'TIME OUT' ? 'log-skipped' : 'log-wrong'}">${e.selected}</span></span>
+          ${!e.isCorrect ? `<span>Correct: <strong>${e.correct}</strong></span>` : ''}
+        </div>
+      </div>
+    `).join('');
+    
+    if (answerLog.length === 0) {
+      logContent.innerHTML = '<div style="text-align: center; opacity: 0.7;">No answers recorded yet.</div>';
+    }
+  }
+}
+
+function showStatistics() {
+  const statsModal = document.getElementById('statsModal');
+  const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+  
+  document.getElementById('statsScore').textContent = score;
+  document.getElementById('statsAnswered').textContent = totalQuestions;
+  document.getElementById('statsAccuracy').textContent = `${accuracy}%`;
+  document.getElementById('statsHighScore').textContent = highScore;
+  
+  // Calculate category statistics
+  const categoryStats = {};
+  answerLog.forEach(item => {
+    if (!categoryStats[item.section]) {
+      categoryStats[item.section] = { correct: 0, total: 0 };
+    }
+    categoryStats[item.section].total++;
+    if (item.isCorrect) categoryStats[item.section].correct++;
+  });
+  
+  const categoryStatsHTML = Object.keys(categoryStats).map(cat => {
+    const catAccuracy = categoryStats[cat].total > 0 
+      ? Math.round((categoryStats[cat].correct / categoryStats[cat].total) * 100)
+      : 0;
+    return `
+      <div class="category-item">
+        <span>${cat}</span>
+        <span>${categoryStats[cat].correct}/${categoryStats[cat].total} (${catAccuracy}%)</span>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('categoryStats').innerHTML = categoryStatsHTML || '<div style="text-align: center; opacity: 0.7;">No category data yet.</div>';
+  
+  statsModal.style.display = 'flex';
+}
+
+function skipQuestion() {
+  clearInterval(timerInterval);
+  
+  if (!currentQuestion) return;
+  
+  const fb = document.getElementById('feedback');
+  fb.textContent = `⏭ Skipped! Correct answer: ${currentQuestion.correct}`;
+  fb.className = 'feedback wrong';
+  
+  answerLog.push({
+    round,
+    section: currentQuestion.item.section,
+    question: document.getElementById('question').innerHTML,
+    selected: 'SKIPPED',
+    correct: currentQuestion.correct,
+    isCorrect: false
+  });
+  
+  totalQuestions++;
+  saveToStorage();
+  
+  setTimeout(loadQuestion, 1000);
+}
+
+function resetQuiz() {
+  if (confirm("Are you sure you want to reset the quiz? Your current progress will be lost.")) {
+    score = 0;
+    round = 0;
+    answerLog = [];
+    totalQuestions = 0;
+    correctAnswers = 0;
+    resetPool();
+    saveToStorage();
+    loadQuestion();
+    updateStatsDisplay();
+    
+    const log = document.getElementById('log');
+    log.style.display = 'none';
+  }
+}
+
+/* ================= EVENT LISTENERS ================= */
+document.getElementById('progressBtn').onclick = showProgressLog;
+document.getElementById('resetBtn').onclick = resetQuiz;
+document.getElementById('skipBtn').onclick = skipQuestion;
+
+document.getElementById('closeStats').onclick = function() {
+  document.getElementById('statsModal').style.display = 'none';
+};
+
+document.getElementById('settingsBtn').onclick = function() {
+  showStatistics();
+};
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '4') {
+    const index = parseInt(e.key) - 1;
+    const buttons = document.querySelectorAll('#choices button');
+    if (buttons[index] && !buttons[index].disabled) {
+      buttons[index].click();
+    }
+  }
+  
+  // Spacebar to skip
+  if (e.key === ' ' || e.key === 'Spacebar') {
+    e.preventDefault();
+    document.getElementById('skipBtn').click();
+  }
+  
+  // Escape to close modals
+  if (e.key === 'Escape') {
+    document.getElementById('log').style.display = 'none';
+    document.getElementById('statsModal').style.display = 'none';
+  }
+});
+
+// Initialize quiz
+window.addEventListener('load', initQuiz);
+</script>
+</body>
+</html>
